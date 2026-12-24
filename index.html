@@ -1198,7 +1198,7 @@ function clearBridgeSecret(){
 function openBridgeFrame(){
   if(!bridgePending)return;
   var fr=$('#bridgeFrame');
-  bridgePending.frame=fr;bridgePending.win=null;
+  bridgePending.sent=false;bridgePending.frame=fr;bridgePending.win=null;
   $('#bridgeOverlay').hidden=false;
   fr.src=PONTE_URL;
   bridgeStatus('Abrindo a confirmação da sua loja aqui nesta página…');
@@ -1206,7 +1206,7 @@ function openBridgeFrame(){
 function closeBridgeFrame(){
   $('#bridgeOverlay').hidden=true;
   $('#bridgeFrame').src='about:blank';
-  if(bridgePending&&!bridgePending.sent)clearBridgeSecret();
+  if(bridgePending&&!bridgePending.sent)
 }
 $('#bridgeClose').addEventListener('click',closeBridgeFrame);
 $('#stayBtn').addEventListener('click',function(){if(bridgeStayAction)bridgeStayAction();});
@@ -1222,7 +1222,7 @@ window.addEventListener('message',function(ev){
     alvo.postMessage({type:'zuno:criar-loja',dados:bridgePending.dados},PLATFORM_ORIGIN);
     bridgePending.sent=true;
     if(bridgeTimer){clearTimeout(bridgeTimer);bridgeTimer=null;}
-    clearBridgeSecret();
+    
     bridgeStatus('Dados enviados ✓ Na janela da loja, confira os dados e toque em “Criar minha loja e entrar”. Se ela pedir o aceite dos termos de novo, confirme por lá também.');
     return;
   }
