@@ -1,0 +1,42 @@
+name: zuno-vitrine-diag
+on: push
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Diagnosticar vitrine
+        run: |
+          python3 - <<'PY'
+          import os,re
+          NL=chr(10); out=[]
+          for root,dirs,files in os.walk('.'):
+              if '.git' in root: continue
+              for f in files:
+                  p=os.path.join(root,f)
+                  out.append(p+' '+str(os.path.getsize(p)))
+          for root,dirs,files in os.walk('.'):
+              if '.git' in root or '.github' in root: continue
+              for f in files:
+                  if not f.endswith(('.html','.js','.css','.json')): continue
+                  p=os.path.join(root,f); s=open(p,encoding='utf-8',errors='ignore').read()
+                  out.append(NL+'== '+p+' chars='+str(len(s)))
+                  for kw in ['navalha','bella-forma','estetica','clinica','oficina','personal','loja=','demonstra']:
+                      out.append(kw+'='+str(len(re.findall(kw,s,re.I))))
+                  for kw in ['navalha-de-ouro','Ver demonstração','segmento']:
+                      for ii,m in enumerate(re.finditer(re.escape(kw),s)):
+                          if ii>=3: break
+                          out.append(NL+'ctx '+kw+': '+s[max(0,m.start()-600):m.start()+900])
+          txt=NL.join(out)
+          open(os.environ['GITHUB_STEP_SUMMARY'],'a').write('```'+NL+txt[:95000]+NL+'```'+NL)
+          print(txt[:2000])
+          PY
+      - name: Remover workflow
+        run: |
+          git config user.name zuno-patch
+          git config user.email zuno-patch@users.noreply.github.com
+          git rm -q .github/workflows/zuno-vitrine-diag.yml
+          git commit -qm "Remover workflow de diagnostico da vitrine"
+          git push
