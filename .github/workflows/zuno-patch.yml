@@ -1,0 +1,29 @@
+name: zuno-patch
+on:
+  push:
+    paths: ['.github/workflows/zuno-patch.yml']
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Âncoras
+        run: |
+          python3 - <<'PY'
+          import re
+          s=open('index.html',encoding='utf-8').read()
+          s=re.sub(r'<!--zuno-fix-20261224-->.*?<!--/zuno-fix-20261224-->','',s,flags=re.S)
+          patch='<!--zuno-fix-20261224--><style>html{scroll-padding-top:104px!important}[id]{scroll-margin-top:104px!important}</style><!--/zuno-fix-20261224-->'
+          i=s.rfind('</body>')
+          s=s[:i]+patch+s[i:]
+          open('index.html','w',encoding='utf-8').write(s)
+          print('ok')
+          PY
+          git config user.name 'zuno-patch'
+          git config user.email 'zuno-patch@users.noreply.github.com'
+          git rm -q .github/workflows/zuno-diag.yml .github/workflows/zuno-patch.yml || true
+          git add index.html
+          git commit -m 'Cabeçalho não cobre títulos ao pular por âncora'
+          git push
