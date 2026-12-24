@@ -1600,5 +1600,5 @@ $$('header nav a, footer a, .logo').forEach(function(a){
   Object.keys(CAT).forEach(function(name){if(catSlug(name)===m[1])openCat(name,false);});
 })();
 </script>
-<!--zuno-fix-20261224--><style>html{scroll-padding-top:104px!important}[id]{scroll-margin-top:104px!important}</style><!--/zuno-fix-20261224--></body>
+<!--zuno-fix-20261224--><style>html{scroll-padding-top:104px!important}[id]{scroll-margin-top:104px!important}</style><script>(function(){document.addEventListener('submit',function(e){e.preventDefault()},true);document.addEventListener('input',function(e){if(e.target.id!=='fCep')return;var cep=e.target.value.replace(/\D/g,'');if(cep.length!==8)return;fetch('https://viacep.com.br/ws/'+cep+'/json/').then(function(r){return r.json()}).then(function(d){if(d.erro)return;var m={fRua:d.logradouro,fBairro:d.bairro,fCidade:d.localidade,fUf:d.uf};Object.keys(m).forEach(function(id){var el=document.getElementById(id);if(el&&m[id]){el.value=m[id];el.dispatchEvent(new Event('input',{bubbles:true}))}})}).catch(function(){})});})();</script><!--/zuno-fix-20261224--></body>
 </html>
